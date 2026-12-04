@@ -64,6 +64,7 @@ const footerColumns: { id: number; title: string; links: FooterLink[] }[] = [
     links: [
       { linkTitle: "About", link: "/about" },
       { linkTitle: "Blog", link: "/blog" },
+      { linkTitle: "Careers", link: "/careers" },
       { linkTitle: "Contact", link: "/contact" },
       { linkTitle: "Track Order", link: "/tracking" },
     ],

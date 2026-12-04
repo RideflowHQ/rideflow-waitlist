@@ -22,6 +22,7 @@ type NavItem = { label: string; href: string; children?: NavLink[] };
 const companyLinks: NavLink[] = [
   { label: "About", href: "/about" },
   { label: "Blog", href: "/blog" },
+  { label: "Careers", href: "/careers" },
   { label: "Contact", href: "/contact" },
   { label: "Track Order", href: "/tracking" },
 ];

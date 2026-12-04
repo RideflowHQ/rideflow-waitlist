@@ -1,6 +1,12 @@
 export const SITE_URL = "https://www.rideflow.org";
 export const CALENDLY_URL = "https://calendly.com/rideflow";
 export const REGISTER_URL = "https://dashboard.rideflow.org/auth/register";
+const assessmentAppFromEnv = process.env.NEXT_PUBLIC_ASSESSMENT_APP_URL?.trim();
+export const ASSESSMENT_APP_URL =
+  assessmentAppFromEnv && assessmentAppFromEnv.length > 0
+    ? assessmentAppFromEnv.replace(/\/+$/, "")
+    : "https://rideflow-assessment-production.up.railway.app";
+
 /** Configure these with NEXT_PUBLIC env vars once store listings are live. */
 const appStoreFromEnv = process.env.NEXT_PUBLIC_APP_STORE_URL?.trim();
 const playStoreFromEnv = process.env.NEXT_PUBLIC_PLAY_STORE_URL?.trim();
