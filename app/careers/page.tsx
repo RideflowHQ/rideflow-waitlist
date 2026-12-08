@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import {
   assessmentApplyUrl,
   careerMetaBits,
+  formatAssessmentWindow,
   formatCareerDate,
   getCareerOpenings,
 } from "@/lib/careers";
@@ -85,6 +86,7 @@ export default async function CareersPage() {
               <ul className="mt-12 flex flex-col gap-4 max-w-3xl">
                 {openings.map((opening) => {
                   const meta = careerMetaBits(opening);
+                  const windowLabel = formatAssessmentWindow(opening.assessment);
                   const applyHref = assessmentApplyUrl(opening.id);
                   const posted = formatCareerDate(opening.postedAt);
 
@@ -104,6 +106,11 @@ export default async function CareersPage() {
                           {meta.length > 0 ? (
                             <p className="mt-2 text-sm text-rideflow-text-light">
                               {meta.join(" · ")}
+                            </p>
+                          ) : null}
+                          {windowLabel ? (
+                            <p className="mt-2 text-sm text-rideflow-text">
+                              {windowLabel}
                             </p>
                           ) : null}
                           {opening.summary ? (

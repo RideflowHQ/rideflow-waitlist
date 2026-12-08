@@ -18,7 +18,11 @@ export type CareerOpeningSummary = {
   summary?: string | null;
   postedAt: string | null;
   closesAt?: string | null;
-  assessment?: { durationMinutes?: number | null } | null;
+  assessment?: {
+    durationMinutes?: number | null;
+    startsAt?: string | null;
+    endsAt?: string | null;
+  } | null;
 };
 
 export type CareerOpeningDetail = CareerOpeningSummary & {
@@ -111,14 +115,73 @@ export function formatCareerDate(iso: string | null | undefined): string {
   });
 }
 
+const LAGOS = "Africa/Lagos";
+
+function formatLagos(
+  iso: string,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  return new Date(iso).toLocaleString("en-GB", {
+    timeZone: LAGOS,
+    ...options,
+  });
+}
+
+function sameLagosDay(a: string, b: string): boolean {
+  return (
+    formatLagos(a, { year: "numeric", month: "2-digit", day: "2-digit" }) ===
+    formatLagos(b, { year: "numeric", month: "2-digit", day: "2-digit" })
+  );
+}
+
+/** e.g. "Online test: Tue 15 Dec, 12:00 – 4:00 pm WAT · 30 minutes" */
+export function formatAssessmentWindow(
+  assessment?: CareerOpeningSummary["assessment"],
+): string | null {
+  const startsAt = assessment?.startsAt?.trim();
+  const endsAt = assessment?.endsAt?.trim();
+  const minutes = assessment?.durationMinutes;
+
+  if (!startsAt || !endsAt) {
+    return typeof minutes === "number" && minutes > 0
+      ? `Online test: ${minutes} minutes`
+      : null;
+  }
+
+  const startDate = new Date(startsAt);
+  const endDate = new Date(endsAt);
+  if (Number.isNaN(startDate.getTime()) || Number.isNaN(endDate.getTime())) {
+    return null;
+  }
+
+  const dayOpts = {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+  } as const;
+  const timeOpts = {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  } as const;
+
+  const startTime = formatLagos(startsAt, timeOpts).toLowerCase();
+  const endTime = formatLagos(endsAt, timeOpts).toLowerCase();
+  const window = sameLagosDay(startsAt, endsAt)
+    ? `${formatLagos(startsAt, dayOpts)}, ${startTime} – ${endTime} WAT`
+    : `${formatLagos(startsAt, dayOpts)}, ${startTime} – ${formatLagos(endsAt, dayOpts)}, ${endTime} WAT`;
+
+  const length =
+    typeof minutes === "number" && minutes > 0 ? ` · ${minutes} minutes` : "";
+
+  return `Online test: ${window}${length}`;
+}
+
 export function careerMetaBits(opening: CareerOpeningSummary): string[] {
   return [
     opening.department,
     opening.location,
     formatWorkMode(opening.workMode),
     formatEmploymentType(opening.employmentType),
-    opening.assessment?.durationMinutes
-      ? `${opening.assessment.durationMinutes} min assessment`
-      : null,
   ].filter((bit): bit is string => Boolean(bit && bit.trim()));
 }

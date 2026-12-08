@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import {
   assessmentApplyUrl,
   careerMetaBits,
+  formatAssessmentWindow,
   formatCareerDate,
   getCareerOpeningBySlug,
   type CareerOpeningDetail,
@@ -135,6 +136,7 @@ export default async function CareerOpeningPage({ params }: PageProps) {
   if (!opening) notFound();
 
   const meta = careerMetaBits(opening);
+  const windowLabel = formatAssessmentWindow(opening.assessment);
   const applyHref = assessmentApplyUrl(opening.id);
   const closes = formatCareerDate(opening.closesAt);
 
@@ -166,6 +168,9 @@ export default async function CareerOpeningPage({ params }: PageProps) {
                 <p className="mt-3 text-rideflow-text-light">
                   {meta.join(" · ")}
                 </p>
+              ) : null}
+              {windowLabel ? (
+                <p className="mt-2 text-rideflow-text">{windowLabel}</p>
               ) : null}
               {closes ? (
                 <p className="mt-2 text-sm text-rideflow-text-light">
